@@ -2,7 +2,7 @@
 
 Minecraft mod that extends the FOV range from **110° to 400°** using a combination of projection techniques.
 
-**[Download on Modrinth!](https://modrinth.com/project/360-fov)**
+**[Download on Modrinth!](https://modrinth.com/project/360-fov)** (26.3, 26.2, 26.1, **1.21.1**, 1.21.11)
 
 ## Preview
 
