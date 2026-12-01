@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -20,6 +21,8 @@ public final class Fov360OptionsScreen extends OptionsSubScreen {
 	private static final int FACE_SIZE_STEP = 128;
 	private static final float PARAMETER_STEPS = 20.0F;
 	private static final Fov360Config DEFAULTS = new Fov360Config();
+	private static final int FULL_ROW_WIDTH = 310;
+	private static final int HEADER_HEIGHT = 20;
 
 	private final Fov360Config config = Fov360Renderer.currentConfig();
 
@@ -29,7 +32,7 @@ public final class Fov360OptionsScreen extends OptionsSubScreen {
 
 	@Override
 	protected void addOptions() {
-		list.addHeader(Component.translatable("fov360.options.general"));
+		addHeader(Component.translatable("fov360.options.general"));
 		list.addSmall(
 			OptionInstance.createBoolean("fov360.options.splitScreen",
 				tooltip("fov360.options.splitScreen.tooltip", onOff(DEFAULTS.splitScreen)),
@@ -57,7 +60,7 @@ public final class Fov360OptionsScreen extends OptionsSubScreen {
 				value -> config.antialiasSamples = value)
 		);
 
-		list.addHeader(Component.translatable("fov360.options.projectionParameters"));
+		addHeader(Component.translatable("fov360.options.projectionParameters"));
 		list.addSmall(
 			new OptionInstance<>("fov360.options.paniniD",
 				tooltip("fov360.options.paniniD.tooltip", Component.literal(parameterLabel(DEFAULTS.paniniD))),
@@ -73,22 +76,27 @@ public final class Fov360OptionsScreen extends OptionsSubScreen {
 				value -> config.stereographicK = value / PARAMETER_STEPS)
 		);
 
-		list.addHeader(Component.translatable("fov360.options.rearView"));
+		addHeader(Component.translatable("fov360.options.rearView"));
 		list.addSmall(
 			OptionInstance.createBoolean("fov360.options.rearOverlay",
 				tooltip("fov360.options.rearOverlay.tooltip", onOff(DEFAULTS.rearOverlay)),
 				config.rearOverlay,
 				value -> config.rearOverlay = value).createButton(options),
 			Button.builder(Component.translatable("fov360.options.editRearView"),
-				button -> minecraft.gui.setScreen(new Fov360RearViewScreen(this)))
+				button -> minecraft.setScreen(new Fov360RearViewScreen(this)))
 			.tooltip(Tooltip.create(Component.translatable("fov360.options.editRearView.tooltip")))
 			.build());
 
-		list.addHeader(Component.translatable("fov360.options.projections"));
-		list.addBig(Button.builder(Component.translatable("fov360.options.editThresholds"),
-				button -> minecraft.gui.setScreen(new Fov360ProjectionScreen(this)))
+		addHeader(Component.translatable("fov360.options.projections"));
+		list.addSmall(Button.builder(Component.translatable("fov360.options.editThresholds"),
+				button -> minecraft.setScreen(new Fov360ProjectionScreen(this)))
+			.width(FULL_ROW_WIDTH)
 			.tooltip(Tooltip.create(Component.translatable("fov360.options.editThresholds.tooltip")))
-			.build());
+			.build(), null);
+	}
+
+	private void addHeader(Component text) {
+		list.addSmall(new StringWidget(FULL_ROW_WIDTH, HEADER_HEIGHT, text.copy().withStyle(ChatFormatting.BOLD), font), null);
 	}
 
 	@Override
@@ -102,12 +110,12 @@ public final class Fov360OptionsScreen extends OptionsSubScreen {
 	}
 
 	private void confirmReset() {
-		minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
+		minecraft.setScreen(new ConfirmScreen(confirmed -> {
 			if (confirmed) {
 				config.copyFrom(new Fov360Config());
-				minecraft.gui.setScreen(new Fov360OptionsScreen(lastScreen, options));
+				minecraft.setScreen(new Fov360OptionsScreen(lastScreen, options));
 			} else {
-				minecraft.gui.setScreen(this);
+				minecraft.setScreen(this);
 			}
 		}, Component.translatable("fov360.options.reset.confirm"), Component.translatable("fov360.reset.warning")));
 	}

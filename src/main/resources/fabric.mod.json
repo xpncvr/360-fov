@@ -17,8 +17,8 @@
 		"fov360.mixins.json"
 	],
 	"depends": {
-		"minecraft": "~26.3",
-		"java": ">=25"
+		"minecraft": "~1.21.1",
+		"java": ">=21"
 	},
     "entrypoints": {
       "main": [

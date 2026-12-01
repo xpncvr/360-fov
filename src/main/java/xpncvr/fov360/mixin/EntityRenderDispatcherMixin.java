@@ -1,35 +1,24 @@
 package xpncvr.fov360.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.Entity;
 import org.joml.Quaternionf;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import xpncvr.fov360.Fov360Renderer;
 
 @Mixin(EntityRenderDispatcher.class)
 public abstract class EntityRenderDispatcherMixin {
-
-	@Redirect(
-		method = "submit",
+	@ModifyArg(
+		method = "render",
 		at = @At(
-			value = "FIELD",
-			opcode = Opcodes.GETFIELD,
-			target = "Lnet/minecraft/client/renderer/state/level/CameraRenderState;orientation:Lorg/joml/Quaternionf;"))
-	private Quaternionf panini$fireTowardEye(
-		CameraRenderState owner,
-		EntityRenderState renderState,
-		CameraRenderState camera,
-		double x,
-		double y,
-		double z,
-		PoseStack poseStack,
-		SubmitNodeCollector submitNodeCollector) {
-		return Fov360Renderer.billboardOrientation(poseStack, owner.orientation, true);
+			value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;renderFlame(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/Entity;Lorg/joml/Quaternionf;)V"),
+		index = 3)
+	private Quaternionf panini$fireTowardEye(PoseStack poseStack, MultiBufferSource buffers, Entity entity, Quaternionf orientation) {
+		return Fov360Renderer.billboardOrientation(poseStack, orientation, true);
 	}
 }

@@ -1,7 +1,7 @@
 package xpncvr.fov360;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -48,14 +48,16 @@ public final class Fov360ProjectionScreen extends Screen {
 
 		LinearLayout row = content.addChild(LinearLayout.horizontal().spacing(4));
 		int projectionWidth = contentWidth - BLEND_WIDTH - REMOVE_WIDTH - 8;
-		projectionButton = row.addChild(CycleButton.builder(Fov360Projection::displayName, Fov360Projection.RECTILINEAR)
+		projectionButton = row.addChild(CycleButton.builder(Fov360Projection::displayName)
 			.withValues(Fov360Projection.values())
+			.withInitialValue(Fov360Projection.RECTILINEAR)
 			.create(0, 0, projectionWidth, 20, Component.translatable("fov360.thresholds.projection"), (button, value) -> {
 				thresholds.selectedPoint().projection = value;
 				updateControls();
 			}));
-		blendButton = row.addChild(CycleButton.builder(Fov360Blend::displayName, Fov360Blend.EASE_OUT)
+		blendButton = row.addChild(CycleButton.builder(Fov360Blend::displayName)
 			.withValues(Fov360Blend.values())
+			.withInitialValue(Fov360Blend.EASE_OUT)
 			.create(0, 0, BLEND_WIDTH, 20, Component.translatable("fov360.thresholds.blend"), (button, value) -> {
 				thresholds.selectedPoint().blend = value;
 				updateControls();
@@ -85,9 +87,9 @@ public final class Fov360ProjectionScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 		if (!preview || minecraft.level == null) {
-			super.extractBackground(graphics, mouseX, mouseY, partialTick);
+			super.renderBackground(graphics, mouseX, mouseY, partialTick);
 		}
 	}
 
@@ -133,14 +135,14 @@ public final class Fov360ProjectionScreen extends Screen {
 	}
 
 	private void confirmReset() {
-		minecraft.gui.setScreen(new ConfirmScreen(confirmed -> {
+		minecraft.setScreen(new ConfirmScreen(confirmed -> {
 			if (confirmed) {
 				config.projectionPoints.clear();
 				config.projectionPoints.addAll(Fov360Config.defaultProjectionPoints());
 				thresholds.select(0);
 				updateControls();
 			}
-			minecraft.gui.setScreen(this);
+			minecraft.setScreen(this);
 		}, Component.translatable("fov360.thresholds.reset.confirm"), Component.translatable("fov360.reset.warning")));
 	}
 
@@ -151,6 +153,6 @@ public final class Fov360ProjectionScreen extends Screen {
 
 	@Override
 	public void onClose() {
-		minecraft.gui.setScreen(lastScreen);
+		minecraft.setScreen(lastScreen);
 	}
 }
